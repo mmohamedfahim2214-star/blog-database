@@ -31,6 +31,27 @@ router.post('/', requireAuth, asyncHandler(async (req, res) => {
   res.status(201).json({ post });
 }));
 
+// PUT /api/posts/:id  -> only the author can edit (protected)
+router.put('/:id', requireAuth, asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Post not found.' });
+  const post = await Post.findById(req.params.id);
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  if (post.authorId !== req.user.id) return res.status(403).json({ error: 'You can only edit your own posts.' });
+
+  const title = String(req.body.title || '').trim();
+  const body = String(req.body.body || '').trim();
+  const category = String(req.body.category || 'Learning').trim();
+  if (title.length < 3 || title.length > 90) return res.status(400).json({ error: 'Title must be 3 to 90 characters.' });
+  if (body.length < 30) return res.status(400).json({ error: 'Write at least 30 characters in the post.' });
+  if (category.length > 30) return res.status(400).json({ error: 'Category must be 30 characters or fewer.' });
+
+  post.title = title;
+  post.category = category;
+  post.body = body;
+  await post.save();
+  res.json({ post });
+}));
+
 // DELETE /api/posts/:id  -> only the author can delete (protected)
 router.delete('/:id', requireAuth, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Post not found.' });

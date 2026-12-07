@@ -29,6 +29,7 @@ var Api = (function () {
     posts: function () { return req('GET', '/api/posts').then(function (d) { return d.posts; }); },
     post: function (id) { return req('GET', '/api/posts/' + encodeURIComponent(id)).then(function (d) { return d.post; }); },
     create: function (b) { return req('POST', '/api/posts', b).then(function (d) { return d.post; }); },
+    update: function (id, b) { return req('PUT', '/api/posts/' + encodeURIComponent(id), b).then(function (d) { return d.post; }); },
     remove: function (id) { return req('DELETE', '/api/posts/' + id); }
   };
 
@@ -65,9 +66,20 @@ var Api = (function () {
     },
     create: function (b) {
       return demo.me().then(function (u) {
+        if (!u) throw new Error('Log in to continue.');
         var l = ls('mg_posts', seed).slice();
         var p = { id: 'p' + Date.now(), title: b.title, category: b.category, body: b.body, author: u.name, authorId: u.id, date: new Date().toISOString().slice(0, 10) };
         l.push(p); sv('mg_posts', l); return p;
+      });
+    },
+    update: function (id, b) {
+      return demo.me().then(function (u) {
+        if (!u) throw new Error('Log in to continue.');
+        var l = ls('mg_posts', seed).slice(), index = l.findIndex(function (p) { return p.id === id; });
+        if (index < 0) throw new Error('Post not found.');
+        if (l[index].authorId !== u.id) throw new Error('You can only edit your own posts.');
+        l[index] = Object.assign({}, l[index], { title: b.title, category: b.category, body: b.body });
+        sv('mg_posts', l); return l[index];
       });
     },
     remove: function (id) { sv('mg_posts', ls('mg_posts', seed).filter(function (p) { return p.id !== id; })); return Promise.resolve({ ok: true }); }
@@ -90,6 +102,7 @@ var Api = (function () {
     posts: function () { return impl().posts(); },
     post: function (id) { return impl().post(id); },
     create: function (b) { return impl().create(b); },
+    update: function (id, b) { return impl().update(id, b); },
     remove: function (id) { return impl().remove(id); }
   };
 })();

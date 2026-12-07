@@ -3,15 +3,17 @@
 A blog application with a responsive frontend, a Node.js + Express REST API and a MongoDB database.
 Users can register, log in, publish blog posts, read every post on the home page and open any post on its own page.
 
-Built for **Module 03: Database Integration**, on top of the Module 01 frontend and the Module 02 backend.
+Built for **Module 04: CRUD Operations**, on top of the Module 03 database integration.
 
 ## Features
 - Data stored in **MongoDB Atlas** (users and blog posts) using Mongoose
 - Passwords stored as salted hashes, never plain text
 - Database link kept in a `.env` file that is not uploaded to GitHub
 - Home page loads all blogs from the database
+- Search posts by title, body or author and filter by category
 - Blog details page for each post
-- Token-based login; dashboard and create-blog need a login
+- Token-based login; dashboard, create, and edit posts need a login
+- Authors can edit and delete their own posts
 - Responsive layout with light and dark mode
 - Demo mode: if the server is not running, the single-file UI still works using browser storage
 
@@ -26,7 +28,7 @@ HTML, CSS, JavaScript · Node.js, Express.js · MongoDB Atlas, Mongoose
 │   ├── models/User.js       user schema
 │   ├── models/Post.js       blog post schema
 │   ├── routes/auth.js       register, login, me
-│   ├── routes/posts.js      list, single post, create, delete
+│   ├── routes/posts.js      list, single post, create, edit, delete
 │   ├── middleware/auth.js   checks the Bearer token
 │   ├── utils/security.js    password hashing + tokens (Node crypto)
 │   ├── .env.example         copy to .env and add your values
@@ -58,6 +60,7 @@ Base URL: `http://localhost:3000/api`
 | GET    | /posts          | No   | List all posts             |
 | GET    | /posts/:id      | No   | Get one post (details page)|
 | POST   | /posts          | Yes  | Create a post              |
+| PUT    | /posts/:id      | Yes  | Edit your own post         |
 | DELETE | /posts/:id      | Yes  | Delete your own post       |
 
 Protected routes need the header `Authorization: Bearer <token>`.
