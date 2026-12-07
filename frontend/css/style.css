@@ -74,3 +74,12 @@ button.filter-button:hover,button.filter-button.active{background:var(--accent);
   .category-filters{gap:.4rem}
   .row-actions{width:100%}
 }
+.profile-page{max-width:720px;margin:0 auto}
+.profile-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.profile-heading h1{font-size:clamp(2rem,5vw,3rem);margin:.2rem 0 0}
+.profile-stats .stat b{font-size:clamp(1.15rem,4vw,1.6rem)}
+@media(max-width:480px){
+  .profile-heading{align-items:flex-start;flex-direction:column}
+  .profile-heading button{width:100%}
+  .profile-stats{grid-template-columns:1fr}
+}

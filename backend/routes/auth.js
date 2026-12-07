@@ -1,11 +1,12 @@
 const express = require('express');
 const User = require('../models/User');
+const Post = require('../models/Post');
 const asyncHandler = require('../utils/asyncHandler');
 const { hashPassword, checkPassword, sign } = require('../utils/security');
 const requireAuth = require('../middleware/auth');
 const router = express.Router();
 
-const publicUser = (u) => ({ id: u._id.toString(), name: u.name, email: u.email });
+const publicUser = (u) => ({ id: u._id.toString(), name: u.name, email: u.email, createdAt: u.createdAt });
 
 // POST /api/auth/register
 router.post('/register', asyncHandler(async (req, res) => {
@@ -39,6 +40,25 @@ router.post('/login', asyncHandler(async (req, res) => {
 }));
 
 // GET /api/auth/me (protected)
-router.get('/me', requireAuth, (req, res) => res.json({ user: req.user }));
+router.get('/me', requireAuth, asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({ error: 'Please log in to continue.' });
+  res.json({ user: publicUser(user) });
+}));
+
+// PUT /api/auth/profile (protected)
+router.put('/profile', requireAuth, asyncHandler(async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  if (name.length < 2) return res.status(400).json({ error: 'Enter your full name.' });
+
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({ error: 'Please log in to continue.' });
+  user.name = name;
+  await user.save();
+  await Post.updateMany({ authorId: req.user.id }, { $set: { author: name } });
+
+  const updatedUser = publicUser(user);
+  res.json({ token: sign(updatedUser), user: updatedUser });
+}));
 
 module.exports = router;

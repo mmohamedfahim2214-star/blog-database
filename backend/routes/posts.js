@@ -11,6 +11,15 @@ router.get('/', asyncHandler(async (req, res) => {
   res.json({ posts });
 }));
 
+// GET /api/posts/mine  -> posts written by the logged-in user
+router.get('/mine', requireAuth, asyncHandler(async (req, res) => {
+  const [posts, totalPosts] = await Promise.all([
+    Post.find({ authorId: req.user.id }).sort({ createdAt: -1 }),
+    Post.countDocuments()
+  ]);
+  res.json({ posts, totalPosts });
+}));
+
 // GET /api/posts/:id  -> one blog (for the blog details page)
 router.get('/:id', asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Post not found.' });
