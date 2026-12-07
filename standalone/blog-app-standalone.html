@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marginalia – Blog Application</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#fff;--ink:#14213d;--muted:#5b6784;--line:#d9deea;
+  --accent:#2f4bff;--accent-ink:#fff;--soft:#e6eaff;--danger:#b3261e;
+  --head:"Bricolage Grotesque",system-ui,sans-serif;--body:"Source Serif 4",Georgia,serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1424;--surface:#161e33;--ink:#eef1fb;--muted:#9aa5c4;--line:#27314d;--accent:#7f93ff;--accent-ink:#0e1424;--soft:#222c4d;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--surface:#161e33;--ink:#eef1fb;--muted:#9aa5c4;--line:#27314d;--accent:#7f93ff;--accent-ink:#0e1424;--soft:#222c4d;--danger:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.65 var(--body)}
+h1,h2,h3,.brand,button,.btn,label,nav a{font-family:var(--head)}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 .5em;font-weight:800}
+h2{font-size:1.7rem;letter-spacing:-.02em;margin:0 0 .6em}
+h3{font-size:1.2rem;margin:0 0 .3em;letter-spacing:-.01em}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+.bar{max-width:1040px;margin:auto;padding:.8rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.4rem;text-decoration:none;color:var(--ink);letter-spacing:-.03em;margin-right:auto}
+nav{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
+nav a{padding:.45rem .8rem;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:500;font-size:.95rem}
+nav a:hover,nav a[aria-current="page"]{color:var(--ink);background:var(--soft)}
+button,.btn{display:inline-block;border:0;border-radius:8px;padding:.65rem 1.1rem;font-size:.95rem;font-weight:700;cursor:pointer;text-decoration:none;background:var(--accent);color:var(--accent-ink)}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+main{max-width:1040px;margin:auto;padding:2rem 1.2rem 4rem;min-height:70vh}
+.hero{padding:2.5rem 0 2rem;max-width:720px}
+.hero p{font-size:1.25rem;color:var(--muted);margin:0 0 1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.2rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.3rem;display:flex;flex-direction:column;gap:.5rem}
+.card p{margin:0;color:var(--muted)}
+.meta{font:500 .85rem var(--head);color:var(--muted)}
+.tag{align-self:flex-start;background:var(--soft);color:var(--accent);font:700 .78rem var(--head);padding:.15rem .6rem;border-radius:99px}
+.panel{max-width:460px;margin:1rem auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.8rem}
+.panel.wide{max-width:720px}
+label{display:block;font-weight:700;font-size:.9rem;margin:1rem 0 .3rem}
+input,textarea,select{width:100%;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:220px;resize:vertical}
+.err{color:var(--danger);font:600 .9rem var(--head);margin:.8rem 0 0;min-height:1.2em}
+.ok{color:var(--accent);font:600 .9rem var(--head)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem}
+.stat b{display:block;font:800 2rem var(--head);letter-spacing:-.03em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.top{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.empty{padding:2rem;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font:500 .85rem var(--head);padding:1.5rem}
+@media (prefers-reduced-motion:no-preference){main>*{animation:in .25s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
+.mode{margin:0;background:var(--soft);color:var(--ink);text-align:center;font:600 .85rem var(--head);padding:.4rem 1rem}
+button:disabled{opacity:.6;cursor:wait}
+
+.card h3 a,.row h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover,.row h3 a:hover{color:var(--accent)}
+.more{margin-top:auto;padding-top:.4rem;font:700 .9rem var(--head)}
+.article{max-width:720px;margin:0 auto}
+.article h1{font-size:clamp(1.9rem,5vw,2.8rem);margin:.2em 0 .3em}
+.article .body{margin-top:1.6rem}
+.article .body p{font-size:1.15rem;margin:0 0 1.2em}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#home">Marginalia</a>
+  <nav id="nav" aria-label="Main"></nav>
+</div><p id="mode" class="mode" hidden></p></header>
+<main id="app" tabindex="-1"></main>
+<footer>Marginalia – a responsive blog interface built with HTML, CSS and JavaScript</footer>
+
+<script>
+// API layer. Uses the Express backend when it is reachable.
+// If not (for example the HTML file was sent to someone without the server),
+// it falls back to "demo mode" and saves data in the browser, so the UI still works.
+var Api = (function () {
+  var BASE = location.protocol === 'file:' ? 'http://localhost:3000' : '';
+  var mode = 'demo', mem = {};
+
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (k in mem ? mem[k] : d); } catch (e) { return k in mem ? mem[k] : d; } }
+  function sv(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function rm(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+
+  // ---------- remote (Express) ----------
+  function req(method, url, body) {
+    var h = { 'Content-Type': 'application/json' }, t = ls('mg_token', null);
+    if (t) h.Authorization = 'Bearer ' + t;
+    return fetch(BASE + url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || 'Request failed.');
+          return d;
+        });
+      });
+  }
+  var remote = {
+    register: function (b) { return req('POST', '/api/auth/register', b).then(function (d) { sv('mg_token', d.token); return d.user; }); },
+    login: function (e, p) { return req('POST', '/api/auth/login', { email: e, password: p }).then(function (d) { sv('mg_token', d.token); return d.user; }); },
+    me: function () { return ls('mg_token', null) ? req('GET', '/api/auth/me').then(function (d) { return d.user; }).catch(function () { rm('mg_token'); return null; }) : Promise.resolve(null); },
+    logout: function () { rm('mg_token'); },
+    posts: function () { return req('GET', '/api/posts').then(function (d) { return d.posts; }); },
+    post: function (id) { return req('GET', '/api/posts/' + encodeURIComponent(id)).then(function (d) { return d.post; }); },
+    create: function (b) { return req('POST', '/api/posts', b).then(function (d) { return d.post; }); },
+    remove: function (id) { return req('DELETE', '/api/posts/' + id); }
+  };
+
+  // ---------- demo (browser only) ----------
+  var seed = [
+    { id: 'p1', title: 'Why your first project should be small', category: 'Learning', author: 'Anaya R.', authorId: 'seed', date: '2026-11-02', body: 'Pick something you can finish in a weekend. A finished small project teaches more than an abandoned big one, and it gives you something real to show.' },
+    { id: 'p2', title: 'CSS Grid in ten minutes', category: 'CSS', author: 'Karthik S.', authorId: 'seed', date: '2026-11-09', body: 'Grid lets you describe a layout in two lines: how many columns you want and how much space sits between them. Start with repeat(auto-fill, minmax()).' },
+    { id: 'p3', title: 'Form validation that does not annoy people', category: 'JavaScript', author: 'Meera P.', authorId: 'seed', date: '2026-11-18', body: 'Check fields when the person leaves them or submits, say exactly what is wrong, and never clear what they typed.' }
+  ];
+  function pub(u) { return { id: u.id, name: u.name, email: u.email }; }
+  var demo = {
+    register: function (b) {
+      var us = ls('mg_users', []), em = b.email.toLowerCase();
+      if (us.some(function (u) { return u.email === em; })) return Promise.reject(new Error('That email is already registered. Log in instead.'));
+      var u = { id: 'u' + Date.now(), name: b.name, email: em, password: b.password };
+      us.push(u); sv('mg_users', us); sv('mg_session', u.id);
+      return Promise.resolve(pub(u));
+    },
+    login: function (e, p) {
+      var u = ls('mg_users', []).filter(function (x) { return x.email === e.toLowerCase() && x.password === p; })[0];
+      if (!u) return Promise.reject(new Error('Email or password is incorrect. Check both and try again.'));
+      sv('mg_session', u.id); return Promise.resolve(pub(u));
+    },
+    me: function () {
+      var id = ls('mg_session', null);
+      var u = ls('mg_users', []).filter(function (x) { return x.id === id; })[0];
+      return Promise.resolve(u ? pub(u) : null);
+    },
+    logout: function () { rm('mg_session'); },
+    posts: function () { return Promise.resolve(ls('mg_posts', seed).slice().reverse()); },
+    post: function (id) {
+      var p = ls('mg_posts', seed).filter(function (x) { return x.id === id; })[0];
+      return p ? Promise.resolve(p) : Promise.reject(new Error('Post not found.'));
+    },
+    create: function (b) {
+      return demo.me().then(function (u) {
+        var l = ls('mg_posts', seed).slice();
+        var p = { id: 'p' + Date.now(), title: b.title, category: b.category, body: b.body, author: u.name, authorId: u.id, date: new Date().toISOString().slice(0, 10) };
+        l.push(p); sv('mg_posts', l); return p;
+      });
+    },
+    remove: function (id) { sv('mg_posts', ls('mg_posts', seed).filter(function (p) { return p.id !== id; })); return Promise.resolve({ ok: true }); }
+  };
+
+  function impl() { return mode === 'remote' ? remote : demo; }
+  return {
+    init: function () {
+      var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 1500);
+      return fetch(BASE + '/api/health', ctl ? { signal: ctl.signal } : undefined)
+        .then(function (r) { return r.json(); })
+        .then(function (d) { clearTimeout(timer); mode = d && d.ok ? 'remote' : 'demo'; return mode; })
+        .catch(function () { clearTimeout(timer); mode = 'demo'; return mode; });
+    },
+    register: function (b) { return impl().register(b); },
+    login: function (e, p) { return impl().login(e, p); },
+    me: function () { return impl().me(); },
+    logout: function () { return impl().logout(); },
+    posts: function () { return impl().posts(); },
+    post: function (id) { return impl().post(id); },
+    create: function (b) { return impl().create(b); },
+    remove: function (id) { return impl().remove(id); }
+  };
+})();
+
+// UI: hash routing (#home #login #register #dashboard #create), forms, rendering.
+// All data goes through the Api object in api.js.
+(function () {
+  var app = document.getElementById('app'), nav = document.getElementById('nav'), banner = document.getElementById('mode');
+  var user = null;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(d) { return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+  function renderNav(route) {
+    var links = [['home', 'Home']];
+    if (user) links.push(['dashboard', 'Dashboard'], ['create', 'New post']); else links.push(['login', 'Log in'], ['register', 'Sign up']);
+    nav.innerHTML = links.map(function (l) { return '<a href="#' + l[0] + '"' + (route === l[0] ? ' aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') +
+      (user ? '<button class="ghost" id="out">Log out</button>' : '');
+    var o = document.getElementById('out');
+    if (o) o.onclick = function () { Api.logout(); user = null; if (!location.hash || location.hash === '#home') render(); else location.hash = 'home'; };
+  }
+  function card(p) {
+    return '<article class="card"><span class="tag">' + esc(p.category) + '</span><h3><a href="#post-' + esc(p.id) + '">' + esc(p.title) + '</a></h3><p>' + esc(p.body.length > 130 ? p.body.slice(0, 130) + '…' : p.body) + '</p><span class="meta">' + esc(p.author) + ' · ' + fmt(p.date) + '</span><a class="more" href="#post-' + esc(p.id) + '">Read this post</a></article>';
+  }
+
+  var views = {
+    home: function (posts) {
+      return '<section class="hero"><h1>Write it down while you still understand it.</h1><p>Marginalia is a place for short, useful posts about what you are learning.</p>' +
+        (user ? '<a class="btn" href="#create">Write a post</a>' : '<a class="btn" href="#register">Create an account</a> <a class="btn ghost" href="#login">Log in</a>') + '</section>' +
+        '<div class="top"><h2 style="margin:0">Latest posts</h2></div><div class="grid">' + posts.map(card).join('') + '</div>';
+    },
+    login: function () {
+      return '<div class="panel"><h2>Log in</h2><form id="f" novalidate><label for="e">Email</label><input id="e" type="email" autocomplete="email"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password"><p class="err" id="m" role="alert"></p><button type="submit" style="width:100%">Log in</button></form><p class="meta" style="margin-top:1rem">New here? <a href="#register">Create an account</a></p></div>';
+    },
+    register: function () {
+      return '<div class="panel"><h2>Create your account</h2><form id="f" novalidate><label for="n">Full name</label><input id="n" autocomplete="name"><label for="e">Email</label><input id="e" type="email" autocomplete="email"><label for="p">Password (6+ characters)</label><input id="p" type="password" autocomplete="new-password"><label for="c">Confirm password</label><input id="c" type="password" autocomplete="new-password"><p class="err" id="m" role="alert"></p><button type="submit" style="width:100%">Sign up</button></form><p class="meta" style="margin-top:1rem">Already registered? <a href="#login">Log in</a></p></div>';
+    },
+    dashboard: function (posts) {
+      var mine = posts.filter(function (p) { return p.authorId === user.id; });
+      return '<div class="top"><div><h2 style="margin:0">Hi, ' + esc(user.name.split(' ')[0]) + '</h2><span class="meta">' + esc(user.email) + '</span></div><a class="btn" href="#create">New post</a></div>' +
+        '<div class="stats"><div class="stat"><b>' + mine.length + '</b><span class="meta">Your posts</span></div><div class="stat"><b>' + posts.length + '</b><span class="meta">Posts on Marginalia</span></div></div>' +
+        '<h2>Your posts</h2>' + (mine.length ? '<div class="card" style="padding:.2rem 1.3rem">' + mine.map(function (p) {
+          return '<div class="row"><div><h3><a href="#post-' + esc(p.id) + '">' + esc(p.title) + '</a></h3><span class="meta">' + esc(p.category) + ' · ' + fmt(p.date) + '</span></div><button class="danger" data-del="' + esc(p.id) + '">Delete</button></div>';
+        }).join('') + '</div>' : '<div class="empty">You have not published anything yet. <a href="#create">Write your first post</a>.</div>');
+    },
+    post: function (posts, post) {
+      return '<article class="article"><a class="meta" href="#home">Back to all posts</a><p style="margin:1rem 0 .4rem"><span class="tag">' + esc(post.category) + '</span></p><h1>' + esc(post.title) + '</h1><p class="meta">By ' + esc(post.author) + ' · ' + fmt(post.date) + '</p><div class="body">' +
+        post.body.split(/\n+/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div></article>';
+    },
+    create: function () {
+      return '<div class="panel wide"><h2>New post</h2><form id="f" novalidate><label for="t">Title</label><input id="t" maxlength="90"><label for="k">Category</label><select id="k"><option>Learning</option><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Career</option></select><label for="b">Post</label><textarea id="b"></textarea><p class="err" id="m" role="alert"></p><button type="submit">Publish</button> <a class="btn ghost" href="#dashboard">Cancel</a></form></div>';
+    }
+  };
+  var guarded = { dashboard: 1, create: 1 };
+
+  function bind(route) {
+    var f = document.getElementById('f'), m = document.getElementById('m');
+    function v(id) { return document.getElementById(id).value.trim(); }
+    function raw(id) { return document.getElementById(id).value; }
+    function submit(fn) {
+      f.onsubmit = async function (ev) {
+        ev.preventDefault(); m.textContent = '';
+        var b = f.querySelector('button[type=submit]'); b.disabled = true;
+        try { await fn(); } catch (e) { m.textContent = e.message; }
+        b.disabled = false;
+      };
+    }
+    if (route === 'login') submit(async function () {
+      if (!v('e') || !raw('p')) throw new Error('Enter your email and password.');
+      user = await Api.login(v('e'), raw('p')); location.hash = 'dashboard';
+    });
+    if (route === 'register') submit(async function () {
+      if (!v('n')) throw new Error('Enter your full name.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('e'))) throw new Error('Enter a valid email address.');
+      if (raw('p').length < 6) throw new Error('Password needs at least 6 characters.');
+      if (raw('p') !== raw('c')) throw new Error('Passwords do not match.');
+      user = await Api.register({ name: v('n'), email: v('e'), password: raw('p') }); location.hash = 'dashboard';
+    });
+    if (route === 'create') submit(async function () {
+      if (v('t').length < 3) throw new Error('Add a title of at least 3 characters.');
+      if (v('b').length < 30) throw new Error('Write at least 30 characters in the post.');
+      await Api.create({ title: v('t'), category: raw('k'), body: v('b') }); location.hash = 'dashboard';
+    });
+    if (route === 'dashboard') app.querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = async function () {
+        if (b.dataset.sure) { try { await Api.remove(b.dataset.del); } catch (e) {} render(); return; }
+        b.dataset.sure = 1; b.textContent = 'Click again to delete';
+      };
+    });
+  }
+
+  async function render() {
+    var raw = (location.hash || '#home').slice(1), route = raw, postId = null;
+    if (raw.indexOf('post-') === 0) { route = 'post'; postId = raw.slice(5); }
+    if (!views[route]) route = 'home';
+    if (guarded[route] && !user) route = 'login';
+    if ((route === 'login' || route === 'register') && user) route = 'dashboard';
+    var posts = [], post = null;
+    if (route === 'home' || route === 'dashboard') {
+      try { posts = await Api.posts(); }
+      catch (e) { renderNav(route); app.innerHTML = '<div class="empty">Could not load posts. ' + esc(e.message) + '</div>'; return; }
+    }
+    if (route === 'post') {
+      try { post = await Api.post(postId); }
+      catch (e) { renderNav(route); app.innerHTML = '<div class="empty">' + esc(e.message) + ' <a href="#home">Back to all posts</a></div>'; return; }
+    }
+    app.innerHTML = views[route](posts, post); renderNav(route); bind(route);
+    document.title = route === 'post' ? post.title + ' – Marginalia' : 'Marginalia – ' + route.charAt(0).toUpperCase() + route.slice(1);
+    if (route === 'post') window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  (async function start() {
+    var mode = await Api.init();
+    if (mode === 'demo') { banner.hidden = false; banner.textContent = 'Demo mode: backend not connected. Your data is saved only in this browser.'; }
+    user = await Api.me();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

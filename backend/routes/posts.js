@@ -1,0 +1,44 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const Post = require('../models/Post');
+const asyncHandler = require('../utils/asyncHandler');
+const requireAuth = require('../middleware/auth');
+const router = express.Router();
+
+// GET /api/posts  -> all blogs from the database, newest first
+router.get('/', asyncHandler(async (req, res) => {
+  const posts = await Post.find().sort({ createdAt: -1 });
+  res.json({ posts });
+}));
+
+// GET /api/posts/:id  -> one blog (for the blog details page)
+router.get('/:id', asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Post not found.' });
+  const post = await Post.findById(req.params.id);
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  res.json({ post });
+}));
+
+// POST /api/posts  -> create blog (protected)
+router.post('/', requireAuth, asyncHandler(async (req, res) => {
+  const title = String(req.body.title || '').trim();
+  const body = String(req.body.body || '').trim();
+  const category = String(req.body.category || 'Learning').trim().slice(0, 30);
+  if (title.length < 3 || title.length > 90) return res.status(400).json({ error: 'Title must be 3 to 90 characters.' });
+  if (body.length < 30) return res.status(400).json({ error: 'Write at least 30 characters in the post.' });
+
+  const post = await Post.create({ title, category, body, author: req.user.name, authorId: req.user.id });
+  res.status(201).json({ post });
+}));
+
+// DELETE /api/posts/:id  -> only the author can delete (protected)
+router.delete('/:id', requireAuth, asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Post not found.' });
+  const post = await Post.findById(req.params.id);
+  if (!post) return res.status(404).json({ error: 'Post not found.' });
+  if (post.authorId !== req.user.id) return res.status(403).json({ error: 'You can only delete your own posts.' });
+  await post.deleteOne();
+  res.json({ ok: true });
+}));
+
+module.exports = router;
